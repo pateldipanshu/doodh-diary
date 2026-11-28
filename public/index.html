@@ -72,6 +72,27 @@ button,input,select{min-height:44px}
 .slip .s4 button{min-height:38px;padding:4px 14px;font-size:14px}
 h3{font-size:16px;font-weight:800;margin:18px 0 6px}
 @media (max-width:560px){main{padding:12px 10px 48px}h1{font-size:24px}section{padding:14px}.cycles{grid-template-columns:1fr}.cyc{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}.cyc b{flex:1 1 100%}.stat b{font-size:20px}}
+main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+h1{font-size:26px;margin:6px 0 14px}
+label{font-size:15px;color:var(--ink);opacity:.8}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.g2 .full{grid-column:1/-1}
+.mute{color:var(--mute);font-size:15px}
+#nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:10}
+#nav button{flex:1;border:0;border-radius:0;background:transparent;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;font-size:12px;min-height:58px;font-weight:600}
+#nav .ni{font-size:22px;line-height:1}
+#nav button[aria-current="page"]{color:var(--brand)}
+#nav button[aria-current="page"] span:last-child{font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.hero{background:var(--brand);color:var(--onbrand);border:0}
+.hero.ok{background:var(--ok)}
+.hero .lbl{font-size:15px;opacity:.9}.hero b{font-size:36px;display:block;line-height:1.2;margin:2px 0 6px}
+.hero .pl{display:block;width:100%;text-align:left;background:rgba(0,0,0,.16);color:inherit;border:0;margin-top:8px;font-size:16px;padding:12px}
+.hero .more{margin-top:6px;opacity:.9;font-size:15px}
+.curp{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.curp b{font-size:18px}
+.big{font-size:30px;font-weight:800;margin:4px 0}
+.pl2{width:100%;margin-top:10px;text-align:left}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+.step{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--brand);color:var(--onbrand);font-size:14px;margin-right:8px}
 @media (max-width:420px){.grid{grid-template-columns:1fr}}
 @media (max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -92,77 +113,101 @@ h3{font-size:16px;font-weight:800;margin:18px 0 6px}
 </div></div>
 <div id="toast" role="status" hidden></div>
 <main hidden>
-<h1>Doodh Diary / दूध डायरी</h1>
-<p class="sub">Enter your dairy slip each shift. Everyone in your family sees the same records.</p>
 
-<section aria-labelledby="h-add">
-<h2 id="h-add">Add slip / पर्ची जोड़ें</h2>
-<div class="grid">
-<div><label for="date">Date / तारीख</label><input type="date" id="date"></div>
-<div><label>Shift / पाली</label>
-<div class="seg" id="shift"><button type="button" data-v="M" aria-pressed="true">Morning</button><button type="button" data-v="E" aria-pressed="false">Evening</button></div></div>
+<div class="screen" id="s-home">
+<h1>Home / होम</h1>
+<section class="hero" id="hmoney"></section>
+<section><h2>Current 10 days / अभी के 10 दिन</h2><div id="hcur"></div></section>
+<section><h2>Today / आज</h2><div id="htoday"></div>
+<button class="primary" type="button" id="hadd">+ Add slip / पर्ची जोड़ें</button></section>
+<section><h2>Recent slips / हाल की पर्चियाँ</h2><div id="hlast"></div></section>
 </div>
-<div class="grid3" style="margin-top:10px">
+
+<div class="screen" id="s-add" hidden>
+<h1 id="h-add">Add slip / पर्ची जोड़ें</h1>
+<section>
+<label for="date">Date / तारीख</label><input type="date" id="date">
+<label style="margin-top:12px">Shift / पाली</label>
+<div class="seg" id="shift"><button type="button" data-v="M" aria-pressed="true">Morning</button><button type="button" data-v="E" aria-pressed="false">Evening</button></div>
+<div class="g2">
 <div><label for="qty">Litres / मात्रा</label><input id="qty" type="number" inputmode="decimal" step="0.01" min="0"></div>
 <div><label for="fat">Fat / फैट</label><input id="fat" type="number" inputmode="decimal" step="0.1" min="0"></div>
 <div><label for="snf">SNF</label><input id="snf" type="number" inputmode="decimal" step="0.1" min="0"></div>
-<div><label for="rate">Rate ₹/litre</label><input id="rate" type="number" inputmode="decimal" step="0.01" min="0"></div>
-<div><label for="amt">Amount ₹ / रकम</label><input id="amt" type="number" inputmode="decimal" step="0.01" min="0"></div>
+<div><label for="rate">Rate ₹ per litre</label><input id="rate" type="number" inputmode="decimal" step="0.01" min="0"></div>
+<div class="full"><label for="amt">Amount ₹ / रकम (auto = litres × rate)</label><input id="amt" type="number" inputmode="decimal" step="0.01" min="0"></div>
 </div>
 <div id="formmsg" class="msg info" hidden></div>
 <button class="primary" id="save" type="button">Save slip</button>
 <button type="button" id="cancel" hidden style="width:100%;margin-top:8px">Cancel edit</button>
 </section>
+</div>
 
-<section aria-labelledby="h-cyc">
-<div class="head"><h2 id="h-cyc">10-day payments / 10 दिन का भुगतान</h2><input type="month" id="month" aria-label="Month"></div>
+<div class="screen" id="s-pay" hidden>
+<h1>Payments / भुगतान</h1>
+<section>
+<div class="head"><h2 id="h-cyc"><span class="step">1</span>Choose period</h2><input type="month" id="month" aria-label="Month"></div>
 <div id="cycles" class="cycles"></div>
-<div class="row" style="margin-top:0"><button type="button" id="vall" aria-pressed="false">Full month</button><button type="button" id="vcus" aria-pressed="false">Custom dates</button></div>
+<div class="row" style="margin-top:0"><button type="button" id="vall" aria-pressed="false">Whole month</button><button type="button" id="vcus" aria-pressed="false">Pick dates</button></div>
 <div id="cusrow" class="grid" hidden><div><label for="cf">From</label><input type="date" id="cf"></div><div><label for="ct">To</label><input type="date" id="ct"></div></div>
-<div id="due" class="msg info"></div>
 </section>
-
-<section aria-labelledby="h-res">
-<h2 id="h-res">Selected: <span id="rtitle"></span></h2>
+<section>
+<h2><span class="step">2</span><span id="rtitle"></span></h2>
 <div id="paybar"></div>
 <div class="stats" id="stats" style="margin-top:12px"></div>
-<div id="alerts"></div>
-<div id="paidbox" hidden><label for="paid" style="margin-top:14px">Amount the dairy actually paid for this period (₹)</label>
+<div id="paidbox" hidden><label for="paid" style="margin-top:14px">Amount the dairy actually paid (₹)</label>
 <input id="paid" type="number" inputmode="decimal" step="0.01" min="0">
 <div id="recon"></div></div>
-<h3>Slips in this period <span id="lcount"></span></h3>
-<div id="list"></div>
+<details><summary id="dsum">More details</summary>
+<div class="stats" id="stats2" style="margin-top:8px"></div>
+<div id="alerts"></div>
 <h3>Fat and SNF trend</h3>
 <div id="chart"></div>
 <div class="legend"><span><i style="background:var(--fat)"></i>Fat</span><span><i style="background:var(--snf)"></i>SNF</span></div>
+</details>
 </section>
+<section><h2><span class="step">3</span>Slips <span id="lcount"></span></h2><div id="list"></div></section>
+</div>
 
-<section aria-labelledby="h-exp">
-<h2 id="h-exp">Expenses and profit / खर्च और मुनाफ़ा</h2>
-<div class="grid3">
+<div class="screen" id="s-exp" hidden>
+<h1>Expenses / खर्च</h1>
+<section><h2>Add expense</h2>
+<div class="g2">
 <div><label for="ed">Date</label><input type="date" id="ed"></div>
 <div><label for="ec">Type</label><select id="ec"><option value="Feed">Feed / चारा</option><option value="Medicine">Medicine / दवा</option><option value="Labour">Labour / मज़दूरी</option><option value="Other">Other / अन्य</option></select></div>
-<div><label for="ea">Amount ₹</label><input id="ea" type="number" inputmode="decimal" step="0.01" min="0"></div>
+<div class="full"><label for="ea">Amount ₹</label><input id="ea" type="number" inputmode="decimal" step="0.01" min="0"></div>
 </div>
 <div id="expmsg" class="msg info" hidden></div>
-<button class="primary" id="addexp" type="button">Add expense</button>
+<button class="primary" id="addexp" type="button">Add expense</button></section>
+<section>
+<div class="head"><h2>Month report</h2><input type="month" id="emonth" aria-label="Month"></div>
 <div id="profit"></div>
 <div id="explist" style="margin-top:6px"></div>
 </section>
+</div>
 
+<div class="screen" id="s-more" hidden>
+<h1>More / और</h1>
 <section aria-labelledby="h-fam">
 <h2 id="h-fam">Your family / परिवार</h2>
 <div id="famb"></div>
-<button type="button" id="logout" style="margin-top:10px">Log out</button>
+<button type="button" id="logout" style="margin-top:12px">Log out</button>
 </section>
-
 <section aria-labelledby="h-bk">
 <h2 id="h-bk">Backup and share / बैकअप</h2>
-<p class="sub" style="margin:0 0 8px">Your records are saved on the server for the whole family. To bring in records from the old offline version, paste its backup here and tap Restore.</p>
+<p class="mute" style="margin:0 0 8px">Records are saved on the server for the whole family. To bring in records from the old offline version, paste its backup here and tap Restore.</p>
 <textarea id="bk" aria-label="Backup or summary text" placeholder="Backup or summary text appears here"></textarea>
-<div class="row"><button type="button" id="cpbk">Copy backup</button><button type="button" id="rsbk">Restore from text</button><button type="button" id="cpsum">Copy month summary</button></div>
+<div class="row"><button type="button" id="cpbk">Copy backup</button><button type="button" id="rsbk">Restore from text</button><button type="button" id="cpsum">Copy summary of the period chosen in Payments</button></div>
 <div id="bkmsg" class="msg info" hidden></div>
 </section>
+</div>
+
+<nav id="nav" aria-label="Main">
+<button type="button" data-tab="home" aria-current="page"><span class="ni">🏠</span><span>Home</span></button>
+<button type="button" data-tab="add"><span class="ni">➕</span><span>Add</span></button>
+<button type="button" data-tab="pay"><span class="ni">💰</span><span>Payments</span></button>
+<button type="button" data-tab="exp"><span class="ni">🧾</span><span>Expenses</span></button>
+<button type="button" data-tab="more"><span class="ni">⚙️</span><span>More</span></button>
+</nav>
 </main>
 
 <script>
@@ -188,14 +233,14 @@ if(e.snf<s-0.3)w.push("SNF "+e.snf.toFixed(1)+" is below your usual "+s.toFixed(
 if(e.rate<r-1)w.push("rate ₹"+e.rate.toFixed(2)+" is below your usual ₹"+r.toFixed(2));
 if(w.length)out[e.id]=w})
 return out}
-var MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],tab="home",backTo="home";
 function pad(n){return String(n).padStart(2,"0")}
 function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function fmt(d){return d.slice(8)+"/"+d.slice(5,7)}
 function P(m,i){var y=+m.slice(0,4),mo=+m.slice(5,7),last=new Date(y,mo,0).getDate(),f=[1,11,21][i-1],t=i===3?last:i*10;return {from:m+"-"+pad(f),to:m+"-"+pad(t),key:m+"-P"+i,label:f+"–"+t+" "+MN[mo-1]}}
 function cur(){var m=$("month").value||today().slice(0,7);
-if(view==="custom"){if(!cFrom||!cTo||cFrom>cTo)return {from:"",to:"",label:"choose dates",key:null,bad:true};return {from:cFrom,to:cTo,label:fmt(cFrom)+" to "+fmt(cTo)+" "+cTo.slice(0,4),key:null}}
-if(view==="all"){var y=+m.slice(0,4),mo=+m.slice(5,7);return {from:m+"-01",to:m+"-"+pad(new Date(y,mo,0).getDate()),label:"Full month "+MN[mo-1]+" "+y,key:null,all:true,m:m}}
+if(view==="custom"){if(!cFrom||!cTo||cFrom>cTo)return {from:"",to:"",label:"Choose dates",key:null,bad:true};return {from:cFrom,to:cTo,label:fmt(cFrom)+" to "+fmt(cTo)+" "+cTo.slice(0,4),key:null}}
+if(view==="all"){var y=+m.slice(0,4),mo=+m.slice(5,7);return {from:m+"-01",to:m+"-"+pad(new Date(y,mo,0).getDate()),label:"Whole month, "+MN[mo-1]+" "+y,key:null,all:true,m:m}}
 var p=P(m,+view.slice(1));p.label+=" "+m.slice(0,4);return p}
 function within(list,r){return r.bad?[]:list.filter(function(e){return e.date>=r.from&&e.date<=r.to})}
 function pstat(p,td){var q=0,a=0;within(entries,p).forEach(function(e){q+=e.qty;a+=e.amt});var pd=paid[p.key],st,cl="",due=0;
@@ -206,27 +251,38 @@ else if(pd!==undefined){due=a-Number(pd);st="Due "+inr(due);cl="bad"}
 else if(a>0){due=a;st="Money due";cl="bad"}
 else{st="No slips"}
 return {q:q,a:a,st:st,cl:cl,due:due}}
-function renderCycles(m,td){var h="",due=0,ms={};
-[1,2,3].forEach(function(i){var p=P(m,i),s=pstat(p,td);h+='<button type="button" class="cyc" data-v="p'+i+'" aria-pressed="'+(view==="p"+i?"true":"false")+'"><b>'+p.label+'</b><span>'+s.q.toFixed(1)+' L</span><strong>'+inr(s.a)+'</strong><em class="chip '+s.cl+'">'+s.st+'</em></button>'});
-entries.forEach(function(e){ms[e.date.slice(0,7)]=1});
-Object.keys(ms).forEach(function(mm){[1,2,3].forEach(function(i){due+=pstat(P(mm,i),td).due})});
-$("cycles").innerHTML=h;
-$("due").className="msg "+(due>0.5?"bad":"ok");
-$("due").innerHTML=due>0.5?"Money waiting from the dairy for completed 10-day periods: <b>"+inr(due)+"</b>":"Nothing pending for completed 10-day periods.";
-$("vall").setAttribute("aria-pressed",view==="all"?"true":"false");$("vcus").setAttribute("aria-pressed",view==="custom"?"true":"false");$("cusrow").hidden=view!=="custom"}
 function pickViewFor(d){if(/^p[123]$/.test(view)){var n=+d.slice(8);view=n<=10?"p1":n<=20?"p2":"p3"}}
-function render(){
-var m=$("month").value,td=today(),r=cur(),fl=flags(),mine=within(sorted(),r);
-renderCycles(m,td);
+function go(t){tab=t;["home","add","pay","exp","more"].forEach(function(n){$("s-"+n).hidden=n!==t;var b=document.querySelector('#nav [data-tab="'+n+'"]');if(b){if(n===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}});window.scrollTo(0,0)}
+function slipCard(e,fl,del){var w=fl[e.id];return '<div class="slip'+(w?" low":"")+'"><div class="s1"><b>'+fmt(e.date)+" · "+(e.shift==="M"?"Morning":"Evening")+'</b><span class="amt">'+inr(e.amt)+'</span></div><div class="s2">'+e.qty.toFixed(1)+" L · Fat "+e.fat.toFixed(1)+" · SNF "+e.snf.toFixed(1)+" · ₹"+e.rate.toFixed(2)+'/L</div>'+(w?'<div class="s3">Low: '+esc(w.join("; "))+"</div>":"")+'<div class="s4"><span>by '+esc(e.by||"")+(e.editedBy?", edited by "+esc(e.editedBy):"")+'</span><span><button class="ed" data-id="'+e.id+'">Edit</button>'+(del?' <button class="del" data-id="'+e.id+'">Delete</button>':"")+'</span></div></div>'}
+function renderHome(){
+var td=today(),m=td.slice(0,7),ms={},items=[],due=0,fl=flags();
+entries.forEach(function(e){ms[e.date.slice(0,7)]=1});
+Object.keys(ms).sort().reverse().forEach(function(mm){[1,2,3].forEach(function(i){var p=P(mm,i),s=pstat(p,td);if(s.due>0.5){due+=s.due;items.push({m:mm,i:i,p:p,due:s.due})}})});
+var h='<div class="lbl">Money to get from dairy / डेयरी से मिलने वाला पैसा</div><b>'+inr(due)+'</b>';
+items.slice(0,5).forEach(function(x){h+='<button type="button" class="pl" data-m="'+x.m+'" data-v="p'+x.i+'">'+x.p.label+" "+x.m.slice(0,4)+" · "+inr(x.due)+" ›</button>"});
+if(items.length>5)h+='<div class="more">and '+(items.length-5)+' more in Payments</div>';
+if(!items.length)h+='<div class="more">All clear. Nothing pending for completed 10-day periods.</div>';
+$("hmoney").className="hero"+(items.length?"":" ok");$("hmoney").innerHTML=h;
+var dn=+td.slice(8),i=dn<=10?1:dn<=20?2:3,p=P(m,i),s=pstat(p,td),left=Math.round((Date.parse(p.to)-Date.parse(td))/864e5);
+$("hcur").innerHTML='<div class="curp"><b>'+p.label+'</b><em class="chip run">'+(left>0?left+" days left":"Last day today")+'</em></div><div class="big">'+inr(s.a)+'</div><div class="mute">'+s.q.toFixed(1)+' L so far. The dairy pays after '+fmt(p.to)+'.</div><button type="button" class="pl2" data-m="'+m+'" data-v="p'+i+'">See slips of this period ›</button>';
+var tm=entries.filter(function(e){return e.date===td});
+$("htoday").innerHTML=["M","E"].map(function(sh){var e=tm.filter(function(x){return x.shift===sh})[0],nm=sh==="M"?"Morning":"Evening";return e?'<span class="chip ok">'+nm+" ✓ "+e.qty.toFixed(1)+" L</span>":'<span class="chip">'+nm+": not entered</span>"}).join(" ");
+$("hlast").innerHTML=sorted().slice(-5).reverse().map(function(e){return slipCard(e,fl,false)}).join("")||'<div class="empty">No slips yet. Tap Add slip to start.</div>'}
+function renderPay(){
+var m=$("month").value,td=today(),r=cur(),fl=flags(),mine=within(sorted(),r),h="";
+[1,2,3].forEach(function(i){var p=P(m,i),s=pstat(p,td);h+='<button type="button" class="cyc" data-v="p'+i+'" aria-pressed="'+(view==="p"+i?"true":"false")+'"><b>'+p.label+'</b><span>'+s.q.toFixed(1)+' L</span><strong>'+inr(s.a)+'</strong><em class="chip '+s.cl+'">'+s.st+'</em></button>'});
+$("cycles").innerHTML=h;
+$("vall").setAttribute("aria-pressed",view==="all"?"true":"false");$("vcus").setAttribute("aria-pressed",view==="custom"?"true":"false");$("cusrow").hidden=view!=="custom";
 $("rtitle").textContent=r.label;
 var qty=mine.reduce(function(s,e){return s+e.qty},0),amt=mine.reduce(function(s,e){return s+e.amt},0);
 var wf=qty?mine.reduce(function(s,e){return s+e.fat*e.qty},0)/qty:0,ws=qty?mine.reduce(function(s,e){return s+e.snf*e.qty},0)/qty:0;
-$("stats").innerHTML='<div class="stat m"><b>'+qty.toFixed(1)+' L</b><span>Total milk</span></div><div class="stat m"><b>'+inr(amt)+'</b><span>Total price</span></div><div class="stat m"><b>'+(qty?inr(amt/qty):"–")+'</b><span>Average rate per litre</span></div><div class="stat f"><b>'+(qty?wf.toFixed(2):"–")+'</b><span>Average fat</span></div><div class="stat s"><b>'+(qty?ws.toFixed(2):"–")+'</b><span>Average SNF</span></div><div class="stat"><b>'+mine.length+'</b><span>Slips entered</span></div>';
-var bad=mine.filter(function(e){return fl[e.id]}).slice(-3).reverse(),h="";
-if(bad.length){h=bad.map(function(e){return '<div class="msg bad"><b>'+fmt(e.date)+" "+(e.shift==="M"?"morning":"evening")+":</b> "+fl[e.id].join("; ")+". Ask the dairy to check the machine reading.</div>"}).join("")}
-else if(mine.length>=4){h='<div class="msg ok">No unusual drop in fat, SNF or rate in this period.</div>'}
-else{h='<div class="msg info">Alerts start after you have entered a few slips.</div>'}
-$("alerts").innerHTML=h;
+$("stats").innerHTML='<div class="stat m"><b>'+qty.toFixed(1)+' L</b><span>Total milk</span></div><div class="stat m"><b>'+inr(amt)+'</b><span>Total price</span></div><div class="stat m"><b>'+(qty?inr(amt/qty):"–")+'</b><span>Average rate per litre</span></div><div class="stat"><b>'+mine.length+'</b><span>Slips entered</span></div>';
+$("stats2").innerHTML='<div class="stat f"><b>'+(qty?wf.toFixed(2):"–")+'</b><span>Average fat</span></div><div class="stat s"><b>'+(qty?ws.toFixed(2):"–")+'</b><span>Average SNF</span></div>';
+var bad=mine.filter(function(e){return fl[e.id]}).slice(-3).reverse(),ah="";
+if(bad.length){ah=bad.map(function(e){return '<div class="msg bad"><b>'+fmt(e.date)+" "+(e.shift==="M"?"morning":"evening")+":</b> "+fl[e.id].join("; ")+". Ask the dairy to check the machine reading.</div>"}).join("")}
+else if(mine.length>=4){ah='<div class="msg ok">No unusual drop in fat, SNF or rate in this period.</div>'}
+else{ah='<div class="msg info">Alerts start after you have entered a few slips.</div>'}
+$("alerts").innerHTML=ah;$("dsum").textContent="More details: fat, SNF and trend"+(bad.length?" ⚠ "+bad.length+" alert"+(bad.length>1?"s":""):"");
 var pb="",pd=r.key?paid[r.key]:undefined;
 if(r.bad){pb='<div class="msg info">Choose the From and To dates above.</div>'}
 else if(r.key){
@@ -234,18 +290,19 @@ if(td>r.to){pb='<div class="msg ok">✅ These 10 days are complete. '+(mine.leng
 else if(td>=r.from){var left=Math.round((Date.parse(r.to)-Date.parse(td))/864e5);pb='<div class="msg info">⏳ Running: '+(left>0?left+' more day(s)':'last day today')+'. Collected so far '+inr(amt)+'. Payment is due after '+fmt(r.to)+'.</div>'}
 else{pb='<div class="msg info">This period has not started yet.</div>'}
 }else if(r.all){var sp=0,any=false;[1,2,3].forEach(function(i){var v=paid[r.m+"-P"+i];if(v!==undefined){sp+=Number(v);any=true}});
-pb='<div class="msg info">Full month total <b>'+inr(amt)+'</b>. '+(any?'Dairy paid '+inr(sp)+'. '+(amt-sp>0.5?'Balance to get <b>'+inr(amt-sp)+'</b>.':'Nothing left to get.'):'Open each 10-day period to note what the dairy paid.')+'</div>'}
+pb='<div class="msg info">Whole month total <b>'+inr(amt)+'</b>. '+(any?'Dairy paid '+inr(sp)+'. '+(amt-sp>0.5?'Balance to get <b>'+inr(amt-sp)+'</b>.':'Nothing left to get.'):'Open each 10-day period to note what the dairy paid.')+'</div>'}
 $("paybar").innerHTML=pb;
 $("paidbox").hidden=!r.key;
 if(r.key){if(document.activeElement!==$("paid"))$("paid").value=pd===undefined?"":pd;
 if(pd===undefined||pd===""){$("recon").innerHTML='<div class="msg info">Enter what the dairy paid to compare it with '+inr(amt)+'.</div>'}
 else{var dd=amt-Number(pd);$("recon").innerHTML=Math.abs(dd)<0.5?'<div class="msg ok">Matches. You were paid '+inr(pd)+'.</div>':dd>0?'<div class="msg bad">Dairy owes you <b>'+inr(dd)+'</b>. Expected '+inr(amt)+', paid '+inr(pd)+'.</div>':'<div class="msg ok">You were paid '+inr(-dd)+' more than your slips add up to.</div>'}}
-chart(mine);money(r,mine,amt);
+chart(mine);
 $("lcount").textContent="("+mine.length+")";
-$("list").innerHTML=mine.length?mine.slice().reverse().map(function(e){var w=fl[e.id];return '<div class="slip'+(w?" low":"")+'"><div class="s1"><b>'+fmt(e.date)+" · "+(e.shift==="M"?"Morning":"Evening")+'</b><span class="amt">'+inr(e.amt)+'</span></div><div class="s2">'+e.qty.toFixed(1)+" L · Fat "+e.fat.toFixed(1)+" · SNF "+e.snf.toFixed(1)+" · ₹"+e.rate.toFixed(2)+'/L</div>'+(w?'<div class="s3">Low: '+esc(w.join("; "))+"</div>":"")+'<div class="s4"><span>by '+esc(e.by||"")+(e.editedBy?", edited by "+esc(e.editedBy):"")+'</span><span><button class="ed" data-id="'+e.id+'">Edit</button> <button class="del" data-id="'+e.id+'">Delete</button></span></div></div>'}).join(""):'<div class="empty">'+(r.bad?"Choose the From and To dates above.":"No slips in this period.")+'</div>'
-}
+$("list").innerHTML=mine.length?mine.slice().reverse().map(function(e){return slipCard(e,fl,true)}).join(""):'<div class="empty">'+(r.bad?"Choose the From and To dates above.":"No slips in this period.")+'</div>'}
+function renderExp(){var m=$("emonth").value||today().slice(0,7),r={from:m+"-01",to:m+"-31"},mine=within(entries,r);money(r,mine,mine.reduce(function(s,e){return s+e.amt},0))}
+function render(){renderHome();renderPay();renderExp()}
 function setShift(v){shift=v;Array.prototype.forEach.call($("shift").children,function(x){x.setAttribute("aria-pressed",x.dataset.v===v?"true":"false")})}
-function startEdit(e){editId=e.id;$("date").value=e.date;setShift(e.shift);$("qty").value=e.qty;$("fat").value=e.fat;$("snf").value=e.snf;$("rate").value=e.rate;$("amt").value=e.amt;amtDirty=Math.abs(e.amt-e.qty*e.rate)>0.005;$("save").textContent="Update slip";$("cancel").hidden=false;$("h-add").textContent="Edit slip / पर्ची सुधारें";msg("Editing the slip of "+fmt(e.date)+". Change what is wrong and tap Update slip.","info");window.scrollTo({top:0,behavior:"smooth"})}
+function startEdit(e){if(tab!=="add")backTo=tab;editId=e.id;$("date").value=e.date;setShift(e.shift);$("qty").value=e.qty;$("fat").value=e.fat;$("snf").value=e.snf;$("rate").value=e.rate;$("amt").value=e.amt;amtDirty=Math.abs(e.amt-e.qty*e.rate)>0.005;$("save").textContent="Update slip";$("cancel").hidden=false;$("h-add").textContent="Edit slip / पर्ची सुधारें";msg("Editing the slip of "+fmt(e.date)+". Change what is wrong and tap Update slip.","info");go("add")}
 function endEdit(){editId=null;["qty","fat","snf","rate","amt"].forEach(function(i){$(i).value=""});amtDirty=false;$("save").textContent="Save slip";$("cancel").hidden=true;$("h-add").textContent="Add slip / पर्ची जोड़ें";msg("")}
 function chart(a){
 if(a.length<2){$("chart").innerHTML='<div class="empty">Add at least two slips to see the trend.</div>';return}
@@ -261,12 +318,12 @@ var ex=within(exps,r).sort(function(a,b){return a.date<b.date?1:-1});
 var tot=ex.reduce(function(s,e){return s+e.amt},0),q=mine.reduce(function(s,e){return s+e.qty},0),pr=inc-tot,by={};
 ex.forEach(function(e){by[e.cat]=(by[e.cat]||0)+e.amt});
 var parts=Object.keys(by).map(function(k){return k+" "+inr(by[k])}).join(", ");
-$("profit").innerHTML='<div class="stats" style="margin-top:14px"><div class="stat m"><b>'+inr(inc)+'</b><span>Milk income</span></div><div class="stat m"><b>'+inr(tot)+'</b><span>Expenses</span></div><div class="stat"><b style="color:'+(pr<0?"var(--bad)":"var(--ok)")+'">'+inr(pr)+'</b><span>Profit in this period</span></div></div>'+(q?'<div class="msg info">Cost per litre '+inr(tot/q)+'. Profit per litre '+inr(pr/q)+'.'+(parts?" Spent on: "+parts+".":"")+'</div>':"")+(pr<0&&tot>0?'<div class="msg bad">Expenses are higher than milk income in this period.</div>':"");
-$("explist").innerHTML=ex.length?ex.map(function(e){return '<div class="slip"><div class="s1"><b>'+fmt(e.date)+" · "+esc(e.cat)+'</b><span class="amt">'+inr(e.amt)+'</span></div><div class="s4"><span>by '+esc(e.by||"")+'</span><button class="del" data-eid="'+e.id+'">Delete</button></div></div>'}).join(""):'<div class="empty">No expenses in this period.</div>'}
+$("profit").innerHTML='<div class="stats"><div class="stat m"><b>'+inr(inc)+'</b><span>Milk income</span></div><div class="stat m"><b>'+inr(tot)+'</b><span>Expenses</span></div><div class="stat"><b style="color:'+(pr<0?"var(--bad)":"var(--ok)")+'">'+inr(pr)+'</b><span>Profit this month</span></div></div>'+(q?'<div class="msg info">Cost per litre '+inr(tot/q)+'. Profit per litre '+inr(pr/q)+'.'+(parts?" Spent on: "+parts+".":"")+'</div>':"")+(pr<0&&tot>0?'<div class="msg bad">Expenses are higher than milk income this month.</div>':"");
+$("explist").innerHTML=ex.length?ex.map(function(e){return '<div class="slip"><div class="s1"><b>'+fmt(e.date)+" · "+esc(e.cat)+'</b><span class="amt">'+inr(e.amt)+'</span></div><div class="s4"><span>by '+esc(e.by||"")+'</span><button class="del" data-eid="'+e.id+'">Delete</button></div></div>'}).join(""):'<div class="empty">No expenses this month.</div>'}
 function em(t,c){var e=$("expmsg");e.hidden=!t;e.className="msg "+(c||"info");e.textContent=t||""}
 $("addexp").addEventListener("click",function(){var d=$("ed").value,a=parseFloat($("ea").value);
 if(!d)return em("Choose the date.","bad");if(!(a>0))return em("Enter the amount spent.","bad");
-api("POST","/expenses",{date:d,cat:$("ec").value,amt:a}).then(function(e){exps.push(e);$("ea").value="";$("month").value=d.slice(0,7);pickViewFor(d);em("Added "+inr(a)+" for "+e.cat+".","ok");render()}).catch(function(er){em(er.message,"bad")})});
+api("POST","/expenses",{date:d,cat:$("ec").value,amt:a}).then(function(e){exps.push(e);$("ea").value="";$("emonth").value=d.slice(0,7);em("Added "+inr(a)+" for "+e.cat+".","ok");render()}).catch(function(er){em(er.message,"bad")})});
 $("explist").addEventListener("click",function(ev){var b=ev.target.closest(".del");if(!b)return;
 if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Sure?";setTimeout(function(){b.dataset.armed="0";b.textContent="Delete"},3000);return}
 api("DELETE","/expenses/"+b.dataset.eid).then(function(){exps=exps.filter(function(e){return e.id!==b.dataset.eid});render()}).catch(function(er){toast(er.message)})});
@@ -298,13 +355,14 @@ $("save").disabled=true;
 (was?api("PUT","/entries/"+editId,body):api("POST","/entries",body)).then(function(e){
 if(was){entries=entries.map(function(x){return x.id===e.id?e:x})}else{entries.push(e)}
 endEdit();$("month").value=d.slice(0,7);pickViewFor(d);
-msg((was?"Updated ":"Saved ")+inr(a)+" for "+fmt(d)+" "+(shift==="M"?"morning":"evening")+".","ok");render()}).catch(function(er){msg(er.message,"bad")}).then(function(){$("save").disabled=false})});
-$("cancel").addEventListener("click",endEdit);
-$("list").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
+toast((was?"Updated ":"Saved ")+inr(a)+" for "+fmt(d)+" "+(body.shift==="M"?"morning":"evening")+".");render();go(was?backTo:"home")}).catch(function(er){msg(er.message,"bad")}).then(function(){$("save").disabled=false})});
+$("cancel").addEventListener("click",function(){endEdit();go(backTo)});
+function listClick(ev){var b=ev.target.closest("button");if(!b)return;
 if(b.classList.contains("ed")){var e=entries.filter(function(x){return x.id===b.dataset.id})[0];if(e)startEdit(e);return}
 if(!b.classList.contains("del"))return;
 if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Sure?";setTimeout(function(){b.dataset.armed="0";b.textContent="Delete"},3000);return}
-api("DELETE","/entries/"+b.dataset.id).then(function(){entries=entries.filter(function(e){return e.id!==b.dataset.id});if(editId===b.dataset.id)endEdit();render()}).catch(function(er){toast(er.message)})});
+api("DELETE","/entries/"+b.dataset.id).then(function(){entries=entries.filter(function(e){return e.id!==b.dataset.id});if(editId===b.dataset.id)endEdit();render()}).catch(function(er){toast(er.message)})}
+$("list").addEventListener("click",listClick);$("hlast").addEventListener("click",listClick);
 $("paid").addEventListener("input",function(){var r=cur();if(!r.key)return;var v=$("paid").value;if(v==="")delete paid[r.key];else paid[r.key]=v;savePaid(r.key,v);render()});
 $("cycles").addEventListener("click",function(ev){var b=ev.target.closest(".cyc");if(!b)return;view=b.dataset.v;render()});
 $("vall").addEventListener("click",function(){view="all";render()});
@@ -320,13 +378,17 @@ function hideAuth(){$("auth").hidden=true;document.querySelector("main").hidden=
 function logout(){TOKEN="";try{localStorage.removeItem("dd_token")}catch(e){}entries=[];exps=[];paid={};showAuth()}
 function am(t){var e=$("amsg");e.hidden=!t;e.textContent=t||""}
 function setMode(m){amode=m;Array.prototype.forEach.call($("atab").children,function(b){b.setAttribute("aria-pressed",b.dataset.v===m?"true":"false")});$("regf").hidden=m!=="reg";$("regf2").hidden=m!=="reg";$("ago").textContent=m==="reg"?"Create account":"Log in";am("")}
-function boot(){if(!TOKEN){showAuth();return}load().then(function(){hideAuth();render()}).catch(function(er){if(er.status!==401){showAuth();am(er.message)}})}
+function boot(){if(!TOKEN){showAuth();return}load().then(function(){hideAuth();render();go("home")}).catch(function(er){if(er.status!==401){showAuth();am(er.message)}})}
 $("atab").addEventListener("click",function(ev){var b=ev.target.closest("button");if(b)setMode(b.dataset.v)});
 $("fm").addEventListener("change",function(){$("fnw").hidden=$("fm").value!=="new";$("fjw").hidden=$("fm").value!=="join"});
 $("ago").addEventListener("click",function(){var body={phone:$("ap").value.trim(),password:$("aw").value},p="/auth/login";
 if(amode==="reg"){p="/auth/register";body.name=$("an").value.trim();if($("fm").value==="new")body.familyName=$("fn").value.trim();else body.familyCode=$("fc").value.trim()}
 $("ago").disabled=true;api("POST",p,body).then(function(r){TOKEN=r.token;try{localStorage.setItem("dd_token",TOKEN)}catch(e){}$("aw").value="";am("");boot()}).catch(function(er){am(er.message)}).then(function(){$("ago").disabled=false})});
 $("logout").addEventListener("click",logout);
+$("emonth").value=today().slice(0,7);
+$("emonth").addEventListener("change",renderExp);
+$("nav").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;if(tab==="add"&&editId&&b.dataset.tab!=="add")endEdit();go(b.dataset.tab)});
+$("s-home").addEventListener("click",function(ev){var b=ev.target.closest("[data-m]");if(b){$("month").value=b.dataset.m;view=b.dataset.v;render();go("pay");return}if(ev.target.closest("#hadd"))go("add")});
 boot();
 })();
 </script>
