@@ -52,6 +52,27 @@ svg text{fill:var(--mute);font-size:11px;font-family:inherit}
 .authbox{max-width:420px;margin:0 auto;padding:28px 16px 48px}.authbox label{margin-top:10px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:16px;z-index:20;max-width:90%}
 .code{font-size:26px;font-weight:800;letter-spacing:.18em}
+html{-webkit-text-size-adjust:100%}
+button[aria-pressed="true"]{background:var(--brand);color:var(--onbrand)}
+button,input,select{min-height:44px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.head h2{margin:0}.head input{width:auto;flex:0 1 190px}
+.cycles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.cyc{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px;border-radius:12px;border:1.5px solid var(--line);color:var(--ink);background:var(--bg)}
+.cyc[aria-pressed="true"]{border-color:var(--brand);background:var(--brand);color:var(--onbrand)}
+.cyc b{font-size:16px}.cyc span{font-size:14px;opacity:.85;font-weight:400}.cyc strong{font-size:20px}
+.chip{font-style:normal;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--line);color:var(--ink)}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.bad{background:var(--badbg);color:var(--bad)}.chip.run{background:#fff3cd;color:#7a5200}
+.slip{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--bg)}
+.slip.low{border-color:var(--bad)}
+.slip .s1,.slip .s4{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.slip .s1 b{font-size:17px}.slip .amt{font-size:18px;font-weight:800}
+.slip .s2{color:var(--mute);font-size:15px;margin:2px 0}
+.slip .s3{color:var(--bad);font-size:14px;margin:2px 0}
+.slip .s4{margin-top:6px;font-size:13px;color:var(--mute)}
+.slip .s4 button{min-height:38px;padding:4px 14px;font-size:14px}
+h3{font-size:16px;font-weight:800;margin:18px 0 6px}
+@media (max-width:560px){main{padding:12px 10px 48px}h1{font-size:24px}section{padding:14px}.cycles{grid-template-columns:1fr}.cyc{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}.cyc b{flex:1 1 100%}.stat b{font-size:20px}}
+@media (max-width:420px){.grid{grid-template-columns:1fr}}
 @media (max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -90,22 +111,30 @@ svg text{fill:var(--mute);font-size:11px;font-family:inherit}
 </div>
 <div id="formmsg" class="msg info" hidden></div>
 <button class="primary" id="save" type="button">Save slip</button>
+<button type="button" id="cancel" hidden style="width:100%;margin-top:8px">Cancel edit</button>
 </section>
 
-<section aria-labelledby="h-sum">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
-<h2 id="h-sum" style="margin:0">Month summary</h2>
-<input type="month" id="month" style="width:auto" aria-label="Month">
-</div>
-<div class="stats" id="stats"></div>
+<section aria-labelledby="h-cyc">
+<div class="head"><h2 id="h-cyc">10-day payments / 10 दिन का भुगतान</h2><input type="month" id="month" aria-label="Month"></div>
+<div id="cycles" class="cycles"></div>
+<div class="row" style="margin-top:0"><button type="button" id="vall" aria-pressed="false">Full month</button><button type="button" id="vcus" aria-pressed="false">Custom dates</button></div>
+<div id="cusrow" class="grid" hidden><div><label for="cf">From</label><input type="date" id="cf"></div><div><label for="ct">To</label><input type="date" id="ct"></div></div>
+<div id="due" class="msg info"></div>
+</section>
+
+<section aria-labelledby="h-res">
+<h2 id="h-res">Selected: <span id="rtitle"></span></h2>
+<div id="paybar"></div>
+<div class="stats" id="stats" style="margin-top:12px"></div>
 <div id="alerts"></div>
-</section>
-
-<section aria-labelledby="h-pay">
-<h2 id="h-pay">Expected vs paid / मिलान</h2>
-<label for="paid">Amount the dairy actually paid for this month (₹)</label>
+<div id="paidbox" hidden><label for="paid" style="margin-top:14px">Amount the dairy actually paid for this period (₹)</label>
 <input id="paid" type="number" inputmode="decimal" step="0.01" min="0">
-<div id="recon"></div>
+<div id="recon"></div></div>
+<h3>Slips in this period <span id="lcount"></span></h3>
+<div id="list"></div>
+<h3>Fat and SNF trend</h3>
+<div id="chart"></div>
+<div class="legend"><span><i style="background:var(--fat)"></i>Fat</span><span><i style="background:var(--snf)"></i>SNF</span></div>
 </section>
 
 <section aria-labelledby="h-exp">
@@ -118,19 +147,9 @@ svg text{fill:var(--mute);font-size:11px;font-family:inherit}
 <div id="expmsg" class="msg info" hidden></div>
 <button class="primary" id="addexp" type="button">Add expense</button>
 <div id="profit"></div>
-<div class="scroll" id="explist" style="margin-top:10px"></div>
+<div id="explist" style="margin-top:6px"></div>
 </section>
 
-<section aria-labelledby="h-tr">
-<h2 id="h-tr">Fat and SNF trend</h2>
-<div id="chart"></div>
-<div class="legend"><span><i style="background:var(--fat)"></i>Fat</span><span><i style="background:var(--snf)"></i>SNF</span></div>
-</section>
-
-<section aria-labelledby="h-list">
-<h2 id="h-list">All slips this month</h2>
-<div class="scroll" id="list"></div>
-</section>
 <section aria-labelledby="h-fam">
 <h2 id="h-fam">Your family / परिवार</h2>
 <div id="famb"></div>
@@ -149,7 +168,7 @@ svg text{fill:var(--mute);font-size:11px;font-family:inherit}
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var entries=[],paid={},exps=[],shift="M",amtDirty=false;
+var entries=[],paid={},exps=[],shift="M",amtDirty=false,view="p1",editId=null,cFrom="",cTo="";
 var TOKEN="",paidT;try{TOKEN=localStorage.getItem("dd_token")||""}catch(e){}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function toast(t){var x=$("toast");x.textContent=t;x.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){x.hidden=true},3500)}
@@ -169,24 +188,65 @@ if(e.snf<s-0.3)w.push("SNF "+e.snf.toFixed(1)+" is below your usual "+s.toFixed(
 if(e.rate<r-1)w.push("rate ₹"+e.rate.toFixed(2)+" is below your usual ₹"+r.toFixed(2));
 if(w.length)out[e.id]=w})
 return out}
+var MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function pad(n){return String(n).padStart(2,"0")}
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function fmt(d){return d.slice(8)+"/"+d.slice(5,7)}
+function P(m,i){var y=+m.slice(0,4),mo=+m.slice(5,7),last=new Date(y,mo,0).getDate(),f=[1,11,21][i-1],t=i===3?last:i*10;return {from:m+"-"+pad(f),to:m+"-"+pad(t),key:m+"-P"+i,label:f+"–"+t+" "+MN[mo-1]}}
+function cur(){var m=$("month").value||today().slice(0,7);
+if(view==="custom"){if(!cFrom||!cTo||cFrom>cTo)return {from:"",to:"",label:"choose dates",key:null,bad:true};return {from:cFrom,to:cTo,label:fmt(cFrom)+" to "+fmt(cTo)+" "+cTo.slice(0,4),key:null}}
+if(view==="all"){var y=+m.slice(0,4),mo=+m.slice(5,7);return {from:m+"-01",to:m+"-"+pad(new Date(y,mo,0).getDate()),label:"Full month "+MN[mo-1]+" "+y,key:null,all:true,m:m}}
+var p=P(m,+view.slice(1));p.label+=" "+m.slice(0,4);return p}
+function within(list,r){return r.bad?[]:list.filter(function(e){return e.date>=r.from&&e.date<=r.to})}
+function pstat(p,td){var q=0,a=0;within(entries,p).forEach(function(e){q+=e.qty;a+=e.amt});var pd=paid[p.key],st,cl="",due=0;
+if(td<p.from){st="Not started"}
+else if(td<=p.to){var left=Math.round((Date.parse(p.to)-Date.parse(td))/864e5);st=left>0?"Running, "+left+" days left":"Ends today";cl="run"}
+else if(pd!==undefined&&Number(pd)>=a-0.5){st="Paid ✓";cl="ok"}
+else if(pd!==undefined){due=a-Number(pd);st="Due "+inr(due);cl="bad"}
+else if(a>0){due=a;st="Money due";cl="bad"}
+else{st="No slips"}
+return {q:q,a:a,st:st,cl:cl,due:due}}
+function renderCycles(m,td){var h="",due=0,ms={};
+[1,2,3].forEach(function(i){var p=P(m,i),s=pstat(p,td);h+='<button type="button" class="cyc" data-v="p'+i+'" aria-pressed="'+(view==="p"+i?"true":"false")+'"><b>'+p.label+'</b><span>'+s.q.toFixed(1)+' L</span><strong>'+inr(s.a)+'</strong><em class="chip '+s.cl+'">'+s.st+'</em></button>'});
+entries.forEach(function(e){ms[e.date.slice(0,7)]=1});
+Object.keys(ms).forEach(function(mm){[1,2,3].forEach(function(i){due+=pstat(P(mm,i),td).due})});
+$("cycles").innerHTML=h;
+$("due").className="msg "+(due>0.5?"bad":"ok");
+$("due").innerHTML=due>0.5?"Money waiting from the dairy for completed 10-day periods: <b>"+inr(due)+"</b>":"Nothing pending for completed 10-day periods.";
+$("vall").setAttribute("aria-pressed",view==="all"?"true":"false");$("vcus").setAttribute("aria-pressed",view==="custom"?"true":"false");$("cusrow").hidden=view!=="custom"}
+function pickViewFor(d){if(/^p[123]$/.test(view)){var n=+d.slice(8);view=n<=10?"p1":n<=20?"p2":"p3"}}
 function render(){
-var m=$("month").value,all=sorted(),fl=flags();
-var mine=all.filter(function(e){return e.date.slice(0,7)===m});
+var m=$("month").value,td=today(),r=cur(),fl=flags(),mine=within(sorted(),r);
+renderCycles(m,td);
+$("rtitle").textContent=r.label;
 var qty=mine.reduce(function(s,e){return s+e.qty},0),amt=mine.reduce(function(s,e){return s+e.amt},0);
 var wf=qty?mine.reduce(function(s,e){return s+e.fat*e.qty},0)/qty:0,ws=qty?mine.reduce(function(s,e){return s+e.snf*e.qty},0)/qty:0;
-$("stats").innerHTML='<div class="stat m"><b>'+qty.toFixed(1)+' L</b><span>Total milk</span></div><div class="stat m"><b>'+inr(amt)+'</b><span>Expected amount</span></div><div class="stat m"><b>'+(qty?inr(amt/qty):"–")+'</b><span>Average rate per litre</span></div><div class="stat f"><b>'+(qty?wf.toFixed(2):"–")+'</b><span>Average fat</span></div><div class="stat s"><b>'+(qty?ws.toFixed(2):"–")+'</b><span>Average SNF</span></div><div class="stat"><b>'+mine.length+'</b><span>Slips entered</span></div>';
+$("stats").innerHTML='<div class="stat m"><b>'+qty.toFixed(1)+' L</b><span>Total milk</span></div><div class="stat m"><b>'+inr(amt)+'</b><span>Total price</span></div><div class="stat m"><b>'+(qty?inr(amt/qty):"–")+'</b><span>Average rate per litre</span></div><div class="stat f"><b>'+(qty?wf.toFixed(2):"–")+'</b><span>Average fat</span></div><div class="stat s"><b>'+(qty?ws.toFixed(2):"–")+'</b><span>Average SNF</span></div><div class="stat"><b>'+mine.length+'</b><span>Slips entered</span></div>';
 var bad=mine.filter(function(e){return fl[e.id]}).slice(-3).reverse(),h="";
-if(bad.length){h=bad.map(function(e){return '<div class="msg bad"><b>'+e.date.split("-").reverse().join("/")+" "+(e.shift==="M"?"morning":"evening")+":</b> "+fl[e.id].join("; ")+". Ask the dairy to check the machine reading.</div>"}).join("")}
-else if(mine.length>=4){h='<div class="msg ok">No unusual drop in fat, SNF or rate this month.</div>'}
+if(bad.length){h=bad.map(function(e){return '<div class="msg bad"><b>'+fmt(e.date)+" "+(e.shift==="M"?"morning":"evening")+":</b> "+fl[e.id].join("; ")+". Ask the dairy to check the machine reading.</div>"}).join("")}
+else if(mine.length>=4){h='<div class="msg ok">No unusual drop in fat, SNF or rate in this period.</div>'}
 else{h='<div class="msg info">Alerts start after you have entered a few slips.</div>'}
 $("alerts").innerHTML=h;
-var p=paid[m];$("paid").value=p===undefined?"":p;
-if(p===undefined||p===""){$("recon").innerHTML='<div class="msg info">Enter what the dairy paid to compare it with '+inr(amt)+'.</div>'}
-else{var d=amt-Number(p);$("recon").innerHTML=Math.abs(d)<0.5?'<div class="msg ok">Matches. You were paid '+inr(p)+' as expected.</div>':d>0?'<div class="msg bad">Dairy owes you <b>'+inr(d)+'</b>. Expected '+inr(amt)+', paid '+inr(p)+'.</div>':'<div class="msg ok">You were paid '+inr(-d)+' more than your slips add up to.</div>'}
-chart(mine);money(mine,amt);
-if(!mine.length){$("list").innerHTML='<div class="empty">No slips for this month yet. Add your first one above.</div>'}
-else{$("list").innerHTML="<table><thead><tr><th>Date</th><th>Shift</th><th>Litres</th><th>Fat</th><th>SNF</th><th>Rate</th><th>Amount</th><th>By</th><th></th></tr></thead><tbody>"+mine.slice().reverse().map(function(e){var c=fl[e.id]?' class="low"':"";return "<tr><td>"+e.date.slice(8)+"/"+e.date.slice(5,7)+"</td><td>"+(e.shift==="M"?"Morning":"Evening")+"</td><td>"+e.qty.toFixed(1)+"</td><td"+c+">"+e.fat.toFixed(1)+"</td><td"+c+">"+e.snf.toFixed(1)+"</td><td"+c+">"+e.rate.toFixed(2)+"</td><td>"+e.amt.toFixed(2)+"</td><td>"+esc(e.by||"")+'</td><td><button class="del" data-id="'+e.id+'">Delete</button></td></tr>'}).join("")+"</tbody></table>"}
+var pb="",pd=r.key?paid[r.key]:undefined;
+if(r.bad){pb='<div class="msg info">Choose the From and To dates above.</div>'}
+else if(r.key){
+if(td>r.to){pb='<div class="msg ok">✅ These 10 days are complete. '+(mine.length?'Dairy should pay you <b>'+inr(amt)+'</b> for '+qty.toFixed(1)+' L ('+mine.length+' slips).':'No slips were entered for this period.')+'</div>'}
+else if(td>=r.from){var left=Math.round((Date.parse(r.to)-Date.parse(td))/864e5);pb='<div class="msg info">⏳ Running: '+(left>0?left+' more day(s)':'last day today')+'. Collected so far '+inr(amt)+'. Payment is due after '+fmt(r.to)+'.</div>'}
+else{pb='<div class="msg info">This period has not started yet.</div>'}
+}else if(r.all){var sp=0,any=false;[1,2,3].forEach(function(i){var v=paid[r.m+"-P"+i];if(v!==undefined){sp+=Number(v);any=true}});
+pb='<div class="msg info">Full month total <b>'+inr(amt)+'</b>. '+(any?'Dairy paid '+inr(sp)+'. '+(amt-sp>0.5?'Balance to get <b>'+inr(amt-sp)+'</b>.':'Nothing left to get.'):'Open each 10-day period to note what the dairy paid.')+'</div>'}
+$("paybar").innerHTML=pb;
+$("paidbox").hidden=!r.key;
+if(r.key){if(document.activeElement!==$("paid"))$("paid").value=pd===undefined?"":pd;
+if(pd===undefined||pd===""){$("recon").innerHTML='<div class="msg info">Enter what the dairy paid to compare it with '+inr(amt)+'.</div>'}
+else{var dd=amt-Number(pd);$("recon").innerHTML=Math.abs(dd)<0.5?'<div class="msg ok">Matches. You were paid '+inr(pd)+'.</div>':dd>0?'<div class="msg bad">Dairy owes you <b>'+inr(dd)+'</b>. Expected '+inr(amt)+', paid '+inr(pd)+'.</div>':'<div class="msg ok">You were paid '+inr(-dd)+' more than your slips add up to.</div>'}}
+chart(mine);money(r,mine,amt);
+$("lcount").textContent="("+mine.length+")";
+$("list").innerHTML=mine.length?mine.slice().reverse().map(function(e){var w=fl[e.id];return '<div class="slip'+(w?" low":"")+'"><div class="s1"><b>'+fmt(e.date)+" · "+(e.shift==="M"?"Morning":"Evening")+'</b><span class="amt">'+inr(e.amt)+'</span></div><div class="s2">'+e.qty.toFixed(1)+" L · Fat "+e.fat.toFixed(1)+" · SNF "+e.snf.toFixed(1)+" · ₹"+e.rate.toFixed(2)+'/L</div>'+(w?'<div class="s3">Low: '+esc(w.join("; "))+"</div>":"")+'<div class="s4"><span>by '+esc(e.by||"")+(e.editedBy?", edited by "+esc(e.editedBy):"")+'</span><span><button class="ed" data-id="'+e.id+'">Edit</button> <button class="del" data-id="'+e.id+'">Delete</button></span></div></div>'}).join(""):'<div class="empty">'+(r.bad?"Choose the From and To dates above.":"No slips in this period.")+'</div>'
 }
+function setShift(v){shift=v;Array.prototype.forEach.call($("shift").children,function(x){x.setAttribute("aria-pressed",x.dataset.v===v?"true":"false")})}
+function startEdit(e){editId=e.id;$("date").value=e.date;setShift(e.shift);$("qty").value=e.qty;$("fat").value=e.fat;$("snf").value=e.snf;$("rate").value=e.rate;$("amt").value=e.amt;amtDirty=Math.abs(e.amt-e.qty*e.rate)>0.005;$("save").textContent="Update slip";$("cancel").hidden=false;$("h-add").textContent="Edit slip / पर्ची सुधारें";msg("Editing the slip of "+fmt(e.date)+". Change what is wrong and tap Update slip.","info");window.scrollTo({top:0,behavior:"smooth"})}
+function endEdit(){editId=null;["qty","fat","snf","rate","amt"].forEach(function(i){$(i).value=""});amtDirty=false;$("save").textContent="Save slip";$("cancel").hidden=true;$("h-add").textContent="Add slip / पर्ची जोड़ें";msg("")}
 function chart(a){
 if(a.length<2){$("chart").innerHTML='<div class="empty">Add at least two slips to see the trend.</div>';return}
 var W=600,H=200,L=34,R=8,T=10,B=22,v=[];a.forEach(function(e){v.push(e.fat,e.snf)});
@@ -196,17 +256,17 @@ var g="";for(var t=lo;t<=hi;t++){g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(t)+
 function line(k,c){return '<polyline fill="none" stroke="'+c+'" stroke-width="2.5" stroke-linejoin="round" points="'+a.map(function(e,i){return x(i)+","+y(e[k])}).join(" ")+'"/>'+a.map(function(e,i){return '<circle cx="'+x(i)+'" cy="'+y(e[k])+'" r="3" fill="'+c+'"/>'}).join("")}
 var first=a[0].date.slice(8)+"/"+a[0].date.slice(5,7),last=a[a.length-1].date.slice(8)+"/"+a[a.length-1].date.slice(5,7);
 $("chart").innerHTML='<svg viewBox="0 0 '+W+" "+H+'" width="100%" role="img" aria-label="Fat and SNF trend for the month">'+g+line("snf","var(--snf)")+line("fat","var(--fat)")+'<text x="'+L+'" y="'+(H-4)+'">'+first+'</text><text x="'+(W-R)+'" y="'+(H-4)+'" text-anchor="end">'+last+"</text></svg>"}
-function money(mine,inc){
-var m=$("month").value,ex=exps.filter(function(e){return e.date.slice(0,7)===m}).sort(function(a,b){return a.date<b.date?1:-1});
+function money(r,mine,inc){
+var ex=within(exps,r).sort(function(a,b){return a.date<b.date?1:-1});
 var tot=ex.reduce(function(s,e){return s+e.amt},0),q=mine.reduce(function(s,e){return s+e.qty},0),pr=inc-tot,by={};
 ex.forEach(function(e){by[e.cat]=(by[e.cat]||0)+e.amt});
 var parts=Object.keys(by).map(function(k){return k+" "+inr(by[k])}).join(", ");
-$("profit").innerHTML='<div class="stats" style="margin-top:14px"><div class="stat m"><b>'+inr(inc)+'</b><span>Milk income</span></div><div class="stat m"><b>'+inr(tot)+'</b><span>Expenses</span></div><div class="stat"><b style="color:'+(pr<0?"var(--bad)":"var(--ok)")+'">'+inr(pr)+'</b><span>Profit this month</span></div></div>'+(q?'<div class="msg info">Cost per litre '+inr(tot/q)+'. Profit per litre '+inr(pr/q)+'.'+(parts?" Spent on: "+parts+".":"")+'</div>':"")+(pr<0&&tot>0?'<div class="msg bad">Expenses are higher than milk income this month.</div>':"");
-$("explist").innerHTML=ex.length?'<table style="min-width:360px"><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th></th></tr></thead><tbody>'+ex.map(function(e){return "<tr><td>"+e.date.slice(8)+"/"+e.date.slice(5,7)+"</td><td>"+e.cat+"</td><td>"+e.amt.toFixed(2)+'</td><td><button class="del" data-eid="'+e.id+'">Delete</button></td></tr>'}).join("")+"</tbody></table>":'<div class="empty">No expenses this month.</div>'}
+$("profit").innerHTML='<div class="stats" style="margin-top:14px"><div class="stat m"><b>'+inr(inc)+'</b><span>Milk income</span></div><div class="stat m"><b>'+inr(tot)+'</b><span>Expenses</span></div><div class="stat"><b style="color:'+(pr<0?"var(--bad)":"var(--ok)")+'">'+inr(pr)+'</b><span>Profit in this period</span></div></div>'+(q?'<div class="msg info">Cost per litre '+inr(tot/q)+'. Profit per litre '+inr(pr/q)+'.'+(parts?" Spent on: "+parts+".":"")+'</div>':"")+(pr<0&&tot>0?'<div class="msg bad">Expenses are higher than milk income in this period.</div>':"");
+$("explist").innerHTML=ex.length?ex.map(function(e){return '<div class="slip"><div class="s1"><b>'+fmt(e.date)+" · "+esc(e.cat)+'</b><span class="amt">'+inr(e.amt)+'</span></div><div class="s4"><span>by '+esc(e.by||"")+'</span><button class="del" data-eid="'+e.id+'">Delete</button></div></div>'}).join(""):'<div class="empty">No expenses in this period.</div>'}
 function em(t,c){var e=$("expmsg");e.hidden=!t;e.className="msg "+(c||"info");e.textContent=t||""}
 $("addexp").addEventListener("click",function(){var d=$("ed").value,a=parseFloat($("ea").value);
 if(!d)return em("Choose the date.","bad");if(!(a>0))return em("Enter the amount spent.","bad");
-api("POST","/expenses",{date:d,cat:$("ec").value,amt:a}).then(function(e){exps.push(e);$("ea").value="";$("month").value=d.slice(0,7);em("Added "+inr(a)+" for "+e.cat+".","ok");render()}).catch(function(er){em(er.message,"bad")})});
+api("POST","/expenses",{date:d,cat:$("ec").value,amt:a}).then(function(e){exps.push(e);$("ea").value="";$("month").value=d.slice(0,7);pickViewFor(d);em("Added "+inr(a)+" for "+e.cat+".","ok");render()}).catch(function(er){em(er.message,"bad")})});
 $("explist").addEventListener("click",function(ev){var b=ev.target.closest(".del");if(!b)return;
 if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Sure?";setTimeout(function(){b.dataset.armed="0";b.textContent="Delete"},3000);return}
 api("DELETE","/expenses/"+b.dataset.eid).then(function(){exps=exps.filter(function(e){return e.id!==b.dataset.eid});render()}).catch(function(er){toast(er.message)})});
@@ -216,11 +276,11 @@ $("cpbk").addEventListener("click",function(){put(JSON.stringify({v:1,entries:en
 $("rsbk").addEventListener("click",function(){var d;try{d=JSON.parse($("bk").value)}catch(e){return bm("Paste a backup into the box first.","bad")}
 if(!d||!Array.isArray(d.entries))return bm("This text is not a Doodh Diary backup.","bad");
 api("POST","/import",d).then(function(r){return load().then(function(){render();bm("Imported "+r.entries+" slips and "+r.exps+" expenses into your family diary. Existing records were kept.","ok")})}).catch(function(er){bm(er.message,"bad")})});
-$("cpsum").addEventListener("click",function(){var m=$("month").value,mine=sorted().filter(function(e){return e.date.slice(0,7)===m});
-if(!mine.length)return bm("No slips in this month to summarise.","bad");
+$("cpsum").addEventListener("click",function(){var r=cur(),mine=within(sorted(),r);
+if(!mine.length)return bm("No slips in this period to summarise.","bad");
 var q=mine.reduce(function(s,e){return s+e.qty},0),a=mine.reduce(function(s,e){return s+e.amt},0),f=mine.reduce(function(s,e){return s+e.fat*e.qty},0)/q,s2=mine.reduce(function(s,e){return s+e.snf*e.qty},0)/q;
-var x=exps.filter(function(e){return e.date.slice(0,7)===m}).reduce(function(s,e){return s+e.amt},0),p=paid[m];
-var t="Milk summary "+m+"\nTotal milk: "+q.toFixed(1)+" L\nAverage fat: "+f.toFixed(2)+", SNF: "+s2.toFixed(2)+"\nAverage rate: "+inr(a/q)+"/L\nExpected amount: "+inr(a)+(p!==undefined&&p!==""?"\nDairy paid: "+inr(p):"")+"\nExpenses: "+inr(x)+"\nProfit: "+inr(a-x);
+var x=within(exps,r).reduce(function(s,e){return s+e.amt},0),p=r.key?paid[r.key]:undefined;
+var t="Milk summary "+r.label+"\nSlips: "+mine.length+"\nTotal milk: "+q.toFixed(1)+" L\nAverage fat: "+f.toFixed(2)+", SNF: "+s2.toFixed(2)+"\nAverage rate: "+inr(a/q)+"/L\nTotal price: "+inr(a)+(p!==undefined&&p!==""?"\nDairy paid: "+inr(p):"")+"\nExpenses: "+inr(x)+"\nProfit: "+inr(a-x);
 put(t,"Summary copied. Paste it in WhatsApp.")});
 function msg(t,c){var e=$("formmsg");e.hidden=!t;e.className="msg "+(c||"info");e.textContent=t||""}
 function recalc(){if(amtDirty)return;var q=parseFloat($("qty").value),r=parseFloat($("rate").value);if(q>0&&r>=0)$("amt").value=(q*r).toFixed(2)}
@@ -232,16 +292,28 @@ var d=$("date").value,q=parseFloat($("qty").value),f=parseFloat($("fat").value),
 if(!d){return msg("Choose the date.","bad")}
 if(!(q>0)||isNaN(f)||isNaN(s)||isNaN(r)){return msg("Fill litres, fat, SNF and rate from your slip.","bad")}
 if(isNaN(a))a=q*r;
-if(entries.some(function(e){return e.date===d&&e.shift===shift})){return msg("A slip for this date and shift already exists. Delete it first to enter again.","bad")}
-api("POST","/entries",{date:d,shift:shift,qty:q,fat:f,snf:s,rate:r,amt:a}).then(function(e){entries.push(e);["qty","fat","snf","rate","amt"].forEach(function(i){$(i).value=""});amtDirty=false;$("month").value=d.slice(0,7);msg("Saved "+inr(a)+" for "+d.split("-").reverse().join("/")+" "+(shift==="M"?"morning":"evening")+".","ok");render()}).catch(function(er){msg(er.message,"bad")})});
-$("list").addEventListener("click",function(ev){var b=ev.target.closest(".del");if(!b)return;
+if(entries.some(function(e){return e.id!==editId&&e.date===d&&e.shift===shift})){return msg("A slip for this date and shift already exists. Edit that slip instead.","bad")}
+var was=!!editId,body={date:d,shift:shift,qty:q,fat:f,snf:s,rate:r,amt:a};
+$("save").disabled=true;
+(was?api("PUT","/entries/"+editId,body):api("POST","/entries",body)).then(function(e){
+if(was){entries=entries.map(function(x){return x.id===e.id?e:x})}else{entries.push(e)}
+endEdit();$("month").value=d.slice(0,7);pickViewFor(d);
+msg((was?"Updated ":"Saved ")+inr(a)+" for "+fmt(d)+" "+(shift==="M"?"morning":"evening")+".","ok");render()}).catch(function(er){msg(er.message,"bad")}).then(function(){$("save").disabled=false})});
+$("cancel").addEventListener("click",endEdit);
+$("list").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
+if(b.classList.contains("ed")){var e=entries.filter(function(x){return x.id===b.dataset.id})[0];if(e)startEdit(e);return}
+if(!b.classList.contains("del"))return;
 if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Sure?";setTimeout(function(){b.dataset.armed="0";b.textContent="Delete"},3000);return}
-api("DELETE","/entries/"+b.dataset.id).then(function(){entries=entries.filter(function(e){return e.id!==b.dataset.id});render()}).catch(function(er){toast(er.message)})});
-$("paid").addEventListener("input",function(){var m=$("month").value,v=$("paid").value;if(v==="")delete paid[m];else paid[m]=v;savePaid(m,v);
-var amt=entries.filter(function(e){return e.date.slice(0,7)===m}).reduce(function(s,e){return s+e.amt},0);
-if(v===""){$("recon").innerHTML='<div class="msg info">Enter what the dairy paid to compare it with '+inr(amt)+".</div>"}else{var d=amt-Number(v);$("recon").innerHTML=Math.abs(d)<0.5?'<div class="msg ok">Matches. You were paid '+inr(v)+" as expected.</div>":d>0?'<div class="msg bad">Dairy owes you <b>'+inr(d)+"</b>. Expected "+inr(amt)+", paid "+inr(v)+".</div>":'<div class="msg ok">You were paid '+inr(-d)+" more than your slips add up to.</div>"}});
+api("DELETE","/entries/"+b.dataset.id).then(function(){entries=entries.filter(function(e){return e.id!==b.dataset.id});if(editId===b.dataset.id)endEdit();render()}).catch(function(er){toast(er.message)})});
+$("paid").addEventListener("input",function(){var r=cur();if(!r.key)return;var v=$("paid").value;if(v==="")delete paid[r.key];else paid[r.key]=v;savePaid(r.key,v);render()});
+$("cycles").addEventListener("click",function(ev){var b=ev.target.closest(".cyc");if(!b)return;view=b.dataset.v;render()});
+$("vall").addEventListener("click",function(){view="all";render()});
+$("vcus").addEventListener("click",function(){view="custom";if(!cFrom||!cTo){var t=new Date(),f=new Date();f.setDate(t.getDate()-9);cFrom=ymd(f);cTo=ymd(t);$("cf").value=cFrom;$("ct").value=cTo}render()});
+$("cf").addEventListener("change",function(){cFrom=$("cf").value;render()});
+$("ct").addEventListener("change",function(){cTo=$("ct").value;render()});
 $("month").addEventListener("change",render);
 $("date").value=today();$("ed").value=today();$("month").value=today().slice(0,7);
+var dn=+today().slice(8);view=dn<=10?"p1":dn<=20?"p2":"p3";
 var amode="login";
 function showAuth(){$("auth").hidden=false;document.querySelector("main").hidden=true}
 function hideAuth(){$("auth").hidden=true;document.querySelector("main").hidden=false}

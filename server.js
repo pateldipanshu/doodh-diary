@@ -19,7 +19,7 @@ const CATS = ["Feed", "Medicine", "Labour", "Other"];
 
 const Family = mongoose.model("Family", new Schema({ name: String, code: { type: String, unique: true } }, { timestamps: true }));
 const User = mongoose.model("User", new Schema({ name: String, phone: { type: String, unique: true }, hash: String, familyId: { type: Schema.Types.ObjectId, index: true } }, { timestamps: true }));
-const entrySchema = new Schema({ familyId: { type: Schema.Types.ObjectId, required: true }, date: String, shift: { type: String, enum: ["M", "E"] }, qty: Number, fat: Number, snf: Number, rate: Number, amt: Number, by: String, byId: Schema.Types.ObjectId }, { toJSON });
+const entrySchema = new Schema({ familyId: { type: Schema.Types.ObjectId, required: true }, date: String, shift: { type: String, enum: ["M", "E"] }, qty: Number, fat: Number, snf: Number, rate: Number, amt: Number, by: String, editedBy: String, byId: Schema.Types.ObjectId }, { toJSON });
 entrySchema.index({ familyId: 1, date: 1, shift: 1 }, { unique: true });
 const Entry = mongoose.model("Entry", entrySchema);
 const expSchema = new Schema({ familyId: { type: Schema.Types.ObjectId, required: true, index: true }, date: String, cat: { type: String, enum: CATS }, amt: Number, by: String, byId: Schema.Types.ObjectId }, { toJSON });
@@ -32,7 +32,7 @@ const Paid = mongoose.model("Paid", paidSchema);
 const num = (v, min, max) => { const n = Number(v); return v !== "" && v !== null && v !== undefined && Number.isFinite(n) && n >= min && n <= max ? n : null; };
 const r2 = (n) => Math.round(n * 100) / 100;
 const okDate = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s));
-const okMonth = (s) => typeof s === "string" && /^\d{4}-\d{2}$/.test(s);
+const okMonth = (s) => typeof s === "string" && /^\d{4}-\d{2}(-P[123])?$/.test(s);
 function cleanEntry(b) {
   if (!b) return null;
   const qty = num(b.qty, 0.01, 10000), fat = num(b.fat, 0, 20), snf = num(b.snf, 0, 20), rate = num(b.rate, 0, 1000);
@@ -122,6 +122,13 @@ app.post("/api/entries", h(async (req, res) => {
   if (!e) return bad(res, "Check the slip: date, shift, litres, fat, SNF and rate are needed.");
   const doc = await Entry.create({ ...e, familyId: req.user.familyId, by: req.user.name, byId: req.user._id });
   res.status(201).json(doc);
+}));
+app.put("/api/entries/:id", h(async (req, res) => {
+  const e = cleanEntry(req.body);
+  if (!e) return bad(res, "Check the slip: date, shift, litres, fat, SNF and rate are needed.");
+  const doc = await Entry.findOneAndUpdate({ _id: req.params.id, familyId: req.user.familyId }, { $set: { ...e, editedBy: req.user.name } }, { new: true, runValidators: true });
+  if (!doc) return bad(res, "Slip not found.", 404);
+  res.json(doc);
 }));
 app.delete("/api/entries/:id", h(async (req, res) => {
   const d = await Entry.findOneAndDelete({ _id: req.params.id, familyId: req.user.familyId });
