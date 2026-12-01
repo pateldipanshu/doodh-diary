@@ -24,6 +24,12 @@ jobs:
           sed -i "s#https://YOUR-APP.onrender.com#${SERVER_URL}#" capacitor.config.json
       - run: npm install
       - run: npx cap add android
+      - name: Allow camera (for scanning slips)
+        run: |
+          F=android/app/src/main/AndroidManifest.xml
+          sed -i '/<application/i\<uses-permission android:name="android.permission.CAMERA" />' $F
+          sed -i '/<application/i\<uses-feature android:name="android.hardware.camera" android:required="false" />' $F
+          grep -in "camera" $F
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
