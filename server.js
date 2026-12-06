@@ -29,7 +29,7 @@ paidSchema.index({ familyId: 1, month: 1 }, { unique: true });
 const Paid = mongoose.model("Paid", paidSchema);
 
 const fOf = () => ({ type: Schema.Types.ObjectId, required: true, index: true });
-const Payment = mongoose.model("Payment", new Schema({ familyId: fOf(), key: String, date: String, amount: Number, note: String, cid: String, by: String }, { toJSON }));
+const Payment = mongoose.model("Payment", new Schema({ familyId: fOf(), key: String, date: String, amount: Number, note: String, cid: String, by: String, editedBy: String }, { toJSON }));
 const Animal = mongoose.model("Animal", new Schema({ familyId: fOf(), name: String, type: { type: String, enum: ["cow", "buffalo", "calf", "other"] }, cid: String, by: String }, { toJSON, timestamps: true }));
 const VetRec = mongoose.model("VetRec", new Schema({ familyId: fOf(), animalId: { type: Schema.Types.ObjectId, index: true }, date: String, kind: { type: String, enum: ["visit", "medicine", "vaccine", "other"] }, note: String, medicine: String, cost: Number, nextDue: String, cid: String, by: String }, { toJSON }));
 
@@ -185,6 +185,13 @@ app.post("/api/payments", h(async (req, res) => {
   const key = b.key === undefined || b.key === null ? "" : String(b.key);
   if (!okDate(b.date) || amount === null || (key && !/^\d{4}-\d{2}-P[123]$/.test(key))) return bad(res, "Check the payment: date and amount are needed.");
   res.status(201).json(await once(Payment, req, { key, date: b.date, amount: r2(amount), note: str(b.note, 100) }));
+}));
+app.put("/api/payments/:id", h(async (req, res) => {
+  const b = req.body || {}, amount = num(b.amount, 0.01, 1e8);
+  if (!okDate(b.date) || amount === null) return bad(res, "Check the payment: date and amount are needed.");
+  const doc = await Payment.findOneAndUpdate({ _id: req.params.id, familyId: req.user.familyId }, { $set: { date: b.date, amount: r2(amount), note: str(b.note, 100), editedBy: req.user.name } }, { new: true });
+  if (!doc) return bad(res, "Payment not found.", 404);
+  res.json(doc);
 }));
 app.delete("/api/payments/:id", h(async (req, res) => {
   const d = await Payment.findOneAndDelete({ _id: req.params.id, familyId: req.user.familyId });
