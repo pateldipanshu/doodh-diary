@@ -114,6 +114,7 @@ input.ocr,select.ocr{background:#fff7c2;border-color:#d9a900;color:#1b1b1b}
 .anc .s1{display:flex;justify-content:space-between;align-items:center}
 .danger{width:100%;border-color:var(--bad);color:var(--bad)}
 #nav button{font-size:11px;padding:6px 1px}
+.bigin{font-size:24px;font-weight:700}
 </style>
 </head>
 <body>
@@ -188,9 +189,9 @@ input.ocr,select.ocr{background:#fff7c2;border-color:#d9a900;color:#1b1b1b}
 <div class="stats" id="recvstats"></div>
 <button class="primary" type="button" id="recvbtn" data-i="recvBtn"></button>
 <div id="recvform" hidden>
-<div class="g2"><div><label for="ra" data-i="recvAmt"></label><input id="ra" type="number" inputmode="decimal" step="0.01" min="0"></div><div><label for="rd" data-i="recvDate"></label><input id="rd" type="date"></div><div class="full"><label for="rn" data-i="recvNote"></label><input id="rn" maxlength="100"></div></div>
+<div class="g2"><div class="full"><label for="ra" data-i="recvAmt"></label><input id="ra" class="bigin" type="number" inputmode="decimal" step="0.01" min="0"><button type="button" id="recvfull" style="margin-top:8px"></button></div><div><label for="rd" data-i="recvDate"></label><input id="rd" type="date"></div><div><label for="rn" data-i="recvNote"></label><input id="rn" maxlength="100"></div></div>
 <div id="recvmsg" class="msg bad" hidden></div>
-<div class="row"><button type="button" class="primary" id="recvsave" style="width:auto;margin-top:0" data-i="recvSave"></button><button type="button" id="recvcancel" data-i="cancel"></button></div>
+<div class="row"><button type="button" class="primary" id="recvsave" style="width:auto;margin-top:0"></button><button type="button" id="recvcancel" data-i="cancel"></button></div>
 </div>
 <div id="recvlist"></div>
 </div>
@@ -311,7 +312,8 @@ var D=[
 ["alertsHint","Alerts start after you have entered a few slips.","कुछ पर्चियाँ दर्ज होने के बाद चेतावनी शुरू होंगी।"],["noDrop","No unusual drop in fat, SNF or rate in this period.","इस अवधि में फैट, एसएनएफ या दर में कोई असामान्य गिरावट नहीं।"],["askCheck","Ask the dairy to check the machine reading.","डेयरी से मशीन की रीडिंग जँचवाएँ।"],
 ["lowFat","fat {0} is below your usual {1}","फैट {0} आपके सामान्य {1} से कम है"],["lowSnf","SNF {0} is below your usual {1}","एसएनएफ {0} आपके सामान्य {1} से कम है"],["lowRate","rate ₹{0} is below your usual ₹{1}","दर ₹{0} आपकी सामान्य ₹{1} से कम है"],["highWater","water {0}% is above your usual {1}%","पानी {0}% आपके सामान्य {1}% से ज़्यादा है"],["lowWord","Low: {0}","कम: {0}"],
 ["recvTitle","Money received","मिला हुआ पैसा"],["expected","Expected","मिलना चाहिए"],["received","Received","मिला"],["balance","Balance","बाकी"],["recvBtn","✔ I received money from dairy","✔ डेयरी से पैसा मिल गया"],["recvAmt","Amount received ₹","मिली रकम ₹"],["recvDate","Date received","मिलने की तारीख"],
-["recvNote","Note (cash / bank, optional)","टिप्पणी (नकद / बैंक, वैकल्पिक)"],["recvSave","Save","सेव करें"],["noRecv","Nothing received yet for this period.","इस अवधि का अभी कुछ नहीं मिला।"],["earlier","Earlier entry","पहले की प्रविष्टि"],["recvNeed","Enter the amount and the date.","रकम और तारीख लिखें।"],["recvSaved","Saved: received {0}","सेव हुआ: {0} मिले"],
+["recvNote","Note (cash / bank, optional)","टिप्पणी (नकद / बैंक, वैकल्पिक)"],["recvSave","Save","सेव करें"],["noRecv","Nothing received yet for this period.","इस अवधि का अभी कुछ नहीं मिला।"],["earlier","Earlier entry","पहले की प्रविष्टि"],["recvNeed","Enter the amount and the date.","रकम और तारीख लिखें।"],["recvSaved","Saved: received {0}","सेव हुआ: {0} मिले"],["recvAmtEmpty","The Amount box is empty. You typed {0} in the Note box. Type it in the Amount box above instead.","रकम वाला बॉक्स खाली है। आपने {0} नोट वाले बॉक्स में लिखा है। उसे ऊपर रकम वाले बॉक्स में लिखें।"],["recvFull","Fill the full balance {0}","पूरा बाकी भरें {0}"],["recvUpdate","Update","अपडेट करें"],["recvUpdated","Updated: received {0}","अपडेट हुआ: {0} मिले"],
+["recvNoteNum","The note \"{0}\" looks like an amount. Type the amount you received in the Amount box above. If it really is a note, tap Save again.","नोट \"{0}\" रकम जैसा दिखता है। जो रकम मिली वह ऊपर रकम वाले बॉक्स में लिखें। अगर यह सच में नोट है तो फिर से सेव दबाएँ।"],
 ["pdfBtn","📄 Statement PDF","📄 विवरण PDF"],["pdfBusy","Making the PDF…","PDF बन रही है…"],["pdfFail","Could not make the PDF. Check your internet and try again.","PDF नहीं बन सकी। इंटरनेट जाँचकर फिर कोशिश करें।"],
 ["addExpense","Add expense","खर्च जोड़ें"],["type","Type","प्रकार"],["feed","Feed","चारा"],["medicine","Medicine","दवा"],["labour","Labour","मज़दूरी"],["other","Other","अन्य"],["amountRs","Amount ₹","रकम ₹"],["monthReport","Month report","महीने की रिपोर्ट"],
 ["milkIncome","Milk income","दूध की कमाई"],["expensesL","Expenses","खर्च"],["profitMonth","Profit this month","इस महीने का मुनाफ़ा"],["costPerL","Cost per litre {0}. Profit per litre {1}.","प्रति लीटर लागत {0}। प्रति लीटर मुनाफ़ा {1}।"],["spentOn","Spent on: {0}.","खर्च: {0}।"],
@@ -454,7 +456,7 @@ $("recvbox").hidden=!r.key;if(!r.key)return;
 var pd=paidFor(r.key),bal=amt-pd,done=Math.abs(bal)<0.5||bal<0;
 $("recvstats").innerHTML='<div class="stat m"><b>'+inr(amt)+'</b><span>'+t("expected")+'</span></div><div class="stat f"><b>'+inr(pd)+'</b><span>'+t("received")+'</span></div><div class="stat"><b style="color:'+(done?"var(--ok)":"var(--bad)")+'">'+inr(done?0:bal)+'</b><span>'+t("balance")+'</span></div>';
 var h="";if(paid[r.key]!==undefined)h+='<div class="slip"><div class="s1"><b>'+t("earlier")+'</b><span class="amt">'+inr(paid[r.key])+'</span></div></div>';
-pays.filter(function(p){return p.key===r.key}).sort(function(a,b){return a.date<b.date?1:-1}).forEach(function(p){h+='<div class="slip"><div class="s1"><b>'+fmt(p.date)+(p.note?" · "+esc(p.note):"")+'</b><span class="amt">'+inr(p.amount)+'</span></div><div class="s4"><span>'+esc(p.by||"")+'</span><button class="del" data-pid="'+p.id+'">'+t("del")+'</button></div></div>'});
+pays.filter(function(p){return p.key===r.key}).sort(function(a,b){return a.date<b.date?1:-1}).forEach(function(p){h+='<div class="slip"><div class="s1"><b>'+fmt(p.date)+(p.note?" · "+esc(p.note):"")+'</b><span class="amt">'+inr(p.amount)+'</span></div><div class="s4"><span>'+esc(p.by||"")+(p.editedBy?" ✎ "+esc(p.editedBy):"")+'</span><span><button class="ed2" data-pid="'+p.id+'">'+t("edit")+'</button> <button class="del" data-pid="'+p.id+'">'+t("del")+'</button></span></div></div>'});
 $("recvlist").innerHTML=h||'<div class="empty">'+t("noRecv")+'</div>'}
 function renderPay(){
 var m=$("month").value,td=today(),r=cur(),fl=flags(),mine=within(sorted(),r),h="";
@@ -507,7 +509,7 @@ function applyLang(){document.documentElement.lang=LANG;
 qa("[data-i]").forEach(function(e){e.textContent=t(e.getAttribute("data-i"))});
 qa("[data-ph]").forEach(function(e){e.placeholder=t(e.getAttribute("data-ph"))});
 qa(".langbtn").forEach(function(b){b.textContent=LANG==="hi"?"English":"हिन्दी"});
-setMode(amode);saveLabel();setSync();if(TOKEN&&fam){render();go(tab)}}
+setMode(amode);saveLabel();recvLabel();setSync();if(TOKEN&&fam){render();go(tab)}}
 function setMode(m){amode=m;qa("#atab button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.v===m?"true":"false")});$("regf").hidden=m!=="reg";$("regf2").hidden=m!=="reg";$("ago").textContent=t(m==="reg"?"create":"login")}
 function am(x){var e=$("amsg");e.hidden=!x;e.textContent=x||""}
 function showAuth(){$("auth").hidden=false;document.querySelector("main").hidden=true}
@@ -548,7 +550,7 @@ $("list").addEventListener("click",listClick);$("hlast").addEventListener("click
 /* ---------- navigation ---------- */
 $("nav").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;if(tab==="add"&&editId&&b.dataset.tab!=="add")endEdit();go(b.dataset.tab);if(b.dataset.tab==="add")saveLabel()});
 $("s-home").addEventListener("click",function(ev){var b=ev.target.closest("[data-m]");if(b){$("month").value=b.dataset.m;view=b.dataset.v;render();go("pay");return}if(ev.target.closest("#hadd"))go("add")});
-$("cycles").addEventListener("click",function(ev){var b=ev.target.closest(".cyc");if(!b)return;view=b.dataset.v;$("recvform").hidden=true;$("recvbtn").hidden=false;render()});
+$("cycles").addEventListener("click",function(ev){var b=ev.target.closest(".cyc");if(!b)return;view=b.dataset.v;closeRecv();render()});
 $("vall").addEventListener("click",function(){view="all";render()});
 $("vcus").addEventListener("click",function(){view="custom";if(!cFrom||!cTo){var n=new Date(),f=new Date();f.setDate(n.getDate()-9);cFrom=ymd(f);cTo=ymd(n);$("cf").value=cFrom;$("ct").value=cTo}render()});
 $("cf").addEventListener("change",function(){cFrom=$("cf").value;render()});
@@ -556,14 +558,29 @@ $("ct").addEventListener("change",function(){cTo=$("ct").value;render()});
 $("month").addEventListener("change",render);$("emonth").addEventListener("change",renderExp);
 
 /* ---------- money received ---------- */
-$("recvbtn").addEventListener("click",function(){var r=cur();if(!r.key)return;var amt=within(entries,r).reduce(function(s,e){return s+e.amt},0),bal=amt-paidFor(r.key);
-$("ra").value=bal>0.5?bal.toFixed(2):"";$("rd").value=today();$("rn").value="";$("recvmsg").hidden=true;$("recvform").hidden=false;$("recvbtn").hidden=true});
-$("recvcancel").addEventListener("click",function(){$("recvform").hidden=true;$("recvbtn").hidden=false});
-$("recvsave").addEventListener("click",function(){var r=cur(),a=parseFloat($("ra").value),d=$("rd").value;
-if(!r.key)return;if(!(a>0)||!d){var e=$("recvmsg");e.hidden=false;e.textContent=t("recvNeed");return}
-push("POST","/payments",{key:r.key,date:d,amount:Math.round(a*100)/100,note:$("rn").value.trim()});
-$("recvform").hidden=true;$("recvbtn").hidden=false;toast(t("recvSaved",inr(a)))});
-$("recvlist").addEventListener("click",function(ev){var b=ev.target.closest(".del");if(!b)return;twoTap(b,function(){push("DELETE","/payments/"+b.dataset.pid)})});
+var recvEdit=null,noteWarn="";
+function recvLabel(){$("recvsave").textContent=t(recvEdit?"recvUpdate":"recvSave")}
+function looksAmount(n){return /^[\d.,\s₹]+$/.test(n)&&n.replace(/\D/g,"").length>=3}
+function closeRecv(){recvEdit=null;noteWarn="";$("recvform").hidden=true;$("recvbtn").hidden=false;recvLabel()}
+function openRecv(p){var r=cur();if(!r.key)return;var amt=within(entries,r).reduce(function(s,e){return s+e.amt},0),bal=amt-paidFor(r.key);
+recvEdit=p?p.id:null;noteWarn="";
+$("ra").value=p?p.amount:"";$("rd").value=p?p.date:today();$("rn").value=p?(p.note||""):"";
+var f=$("recvfull");f.hidden=!(bal>0.5)||!!p;f.textContent=t("recvFull",inr(bal));f.dataset.v=bal.toFixed(2);
+$("recvmsg").hidden=true;$("recvform").hidden=false;$("recvbtn").hidden=true;recvLabel();$("ra").focus()}
+$("recvbtn").addEventListener("click",function(){openRecv(null)});
+$("recvfull").addEventListener("click",function(){$("ra").value=$("recvfull").dataset.v;$("ra").focus()});
+$("recvcancel").addEventListener("click",closeRecv);
+$("recvsave").addEventListener("click",function(){var r=cur(),a=parseFloat($("ra").value),d=$("rd").value,n=$("rn").value.trim(),e=$("recvmsg");
+if(!r.key)return;
+if(!(a>0)&&looksAmount(n)){e.hidden=false;e.textContent=t("recvAmtEmpty",n);return}
+if(!(a>0)||!d){e.hidden=false;e.textContent=t("recvNeed");return}
+if(looksAmount(n)&&n!==noteWarn){noteWarn=n;e.hidden=false;e.textContent=t("recvNoteNum",n);return}
+var body={key:r.key,date:d,amount:Math.round(a*100)/100,note:n},was=!!recvEdit;
+if(was)push("PUT","/payments/"+recvEdit,body);else push("POST","/payments",body);
+closeRecv();toast(t(was?"recvUpdated":"recvSaved",inr(a)))});
+$("recvlist").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
+if(b.classList.contains("ed2")){var p=pays.filter(function(x){return x.id===b.dataset.pid})[0];if(p)openRecv(p);return}
+if(!b.classList.contains("del"))return;twoTap(b,function(){push("DELETE","/payments/"+b.dataset.pid)})});
 
 /* ---------- expenses ---------- */
 function em(x,c){var e=$("expmsg");e.hidden=!x;e.className="msg "+(c||"info");e.textContent=x||""}
